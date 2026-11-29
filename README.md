@@ -1,0 +1,72 @@
+# Chopsticks Run
+
+Two sticks, one bowl, zero forks. A webcam chopstick game.
+
+## Credits & inspiration
+
+Inspired by [Fork Not Found](https://chaeyeoncreates.github.io/chopsticks/) by **chaeyeoncreates**, a chopstick-simulator game jam entry. This is a learning project that borrows the core idea (pinch falling food with your fingers into a bowl via webcam hand tracking), with its own art, levels and design. All credit for the original concept goes to the original author.
+
+## Tech stack
+
+- [Vite](https://vite.dev/): dev server and multi-page build
+- [Three.js](https://threejs.org/): 3D rendering
+- [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker): in-browser hand tracking
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL Vite prints (usually http://localhost:5173).
+
+> **Webcam note:** browsers only allow camera access on secure origins, so use `https://` or `localhost`. Opening the dev server through a LAN IP over plain `http` will block the webcam.
+
+Other scripts:
+
+- `npm run build` builds both pages to `dist/`
+- `npm run preview` serves the production build
+
+## Project structure
+
+```
+chopsticks-run/
+├── index.html          # landing page entry
+├── game.html           # game entry
+├── vite.config.js      # multi-page config
+├── public/
+│   └── models/         # 3D models (empty for now)
+└── src/
+    ├── styles/         # shared CSS
+    ├── shared/         # code shared by both pages
+    ├── landing/
+    │   └── main.js     # landing entry module
+    └── game/
+        └── main.js     # game entry module
+```
+
+## Roadmap
+
+- [x] Stage 0: Project setup
+- [ ] Stage 1: Landing page shell
+- [ ] Stage 2: Landing 3D terrain
+- [ ] Stage 3: Landing props
+- [ ] Stage 4: Atmosphere + camera dive
+- [ ] Stage 5: Game shell + HUD
+- [ ] Stage 6: Mouse input
+- [ ] Stage 7: Items + deck
+- [ ] Stage 8: Grab + physics + sound
+- [ ] Stage 9: Hazards + fact card
+- [ ] Stage 10: Hand tracking
+- [ ] Stage 11: Results card
+- [ ] Stage 12: 3D models
+- [ ] Stage 13: Polish + final README
+
+## Features
+
+_None yet._
+
+## Controls
+
+_None yet._
