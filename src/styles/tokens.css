@@ -1,0 +1,26 @@
+/* Design tokens: Gyeongbokgung palace at dusk, in dancheong colours.
+   Mirrored as hex numbers in src/shared/palette.js (later stage). */
+
+:root {
+  /* Palette */
+  --plum: #2e1f3b;
+  --plum-soft: #4e3b5e;
+  --jade: #2f7d6b;
+  --lacquer: #b8322a;
+  --gold: #e2b04a;
+  --hanji: #f3e6c4;
+  --celadon: #a9cfbc;
+
+  /* Sky + fog */
+  --sky: linear-gradient(180deg, #7a6497 0%, #e3a2b6 48%, #f6c690 66%, #b98ab4 100%);
+  --fog: #c79cbe;
+
+  /* Type */
+  --serif: 'Nanum Myeongjo', 'Apple Myungjo', 'Batang', Georgia, serif;
+  --sans: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+
+  /* Shape + motion */
+  --radius: 3px;
+  --focus-ring: 2px solid var(--gold);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

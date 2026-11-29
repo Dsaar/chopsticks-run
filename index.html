@@ -4,10 +4,97 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chopsticks Run</title>
+    <meta name="description" content="A webcam chopstick game: pinch falling dishes out of the air and drop them in the bowl." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/landing.css" />
   </head>
   <body>
-    <h1>Chopsticks Run</h1>
-    <a href="/game.html">Play</a>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+      <a class="brand" href="./">
+        <span class="brand__seal" data-seal></span>
+        <span>Chopsticks Run</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <button type="button" class="text-btn" data-open="how-to-play">How to play</button>
+        <button type="button" class="text-btn" data-open="credits">Credits</button>
+        <button type="button" class="glass-btn" data-enter="camera">Play</button>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <h1 class="hero__title">Chopsticks Run</h1>
+      <p class="hero__korean" lang="ko">젓가락 런</p>
+      <p class="hero__tagline">
+        Dinner is falling from the evening sky. Catch it with two fingers and set it down in the bowl.
+      </p>
+      <div class="hero__actions">
+        <button type="button" class="btn btn--cream" data-enter="camera">Start with Camera</button>
+        <button type="button" class="btn btn--plum" data-enter="mouse">Play with Mouse</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__privacy">Needs a webcam. Your video never leaves your browser.</p>
+      <p class="site-footer__caption">Gyeongbokgung at dusk, more or less</p>
+    </footer>
+
+    <dialog class="modal" id="how-to-play" aria-labelledby="how-to-play-title">
+      <div class="modal__inner">
+        <h2 id="how-to-play-title">How to play</h2>
+        <p class="modal__kicker" lang="ko">놀이 방법</p>
+        <ol class="steps">
+          <li>Let the page use your camera and hold one hand up where it can see it. No camera? Mouse mode works too.</li>
+          <li>Bring your thumb and index finger together to close your chopsticks around a falling dish.</li>
+          <li>Keep the pinch, carry the dish over the bowl, then open your fingers to let it drop in.</li>
+          <li>Look before you grab. Some things only pretend to be food, and putting one in the bowl ends the round.</li>
+        </ol>
+        <p class="modal__note">
+          Each round serves 15 dishes. How many you land decides your grade, and there are several to earn,
+          from a master's seal all the way down to being handed a fork.
+        </p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--cream" data-enter="camera">Enter the bowl</button>
+          <form method="dialog">
+            <button class="btn btn--ghost">Close</button>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="credits" aria-labelledby="credits-title">
+      <div class="modal__inner">
+        <h2 id="credits-title">Credits</h2>
+        <p class="modal__kicker" lang="ko">만든 이들</p>
+        <ul class="credits">
+          <li>
+            <strong>Inspiration.</strong> The idea of eating with your bare fingers as chopsticks comes from
+            <a href="https://chaeyeoncreates.github.io/chopsticks/" target="_blank" rel="noopener">Fork Not Found</a>,
+            a game-jam entry by chaeyeoncreates. This is a learning project with its own art and writing.
+          </li>
+          <li>
+            <strong>Built with.</strong> Vite, three.js for the 3D scenes and MediaPipe Tasks Vision for
+            hand tracking, which runs entirely on your device.
+          </li>
+          <li>
+            <strong>Type.</strong> Nanum Myeongjo and Gowun Dodum, via Google Fonts.
+          </li>
+        </ul>
+        <div class="modal__actions">
+          <form method="dialog">
+            <button class="btn btn--ghost">Close</button>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
     <script type="module" src="/src/landing/main.js"></script>
   </body>
 </html>

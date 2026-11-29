@@ -39,13 +39,33 @@ chopsticks-run/
 ├── public/
 │   └── models/         # 3D models (empty for now)
 └── src/
-    ├── styles/         # shared CSS
-    ├── shared/         # code shared by both pages
+    ├── styles/
+    │   ├── tokens.css  # design tokens: palette, sky, fonts
+    │   └── landing.css # landing page layout, buttons, dialogs
+    ├── shared/
+    │   └── seal.js     # seal logo SVG + favicon helper
     ├── landing/
-    │   └── main.js     # landing entry module
+    │   └── main.js     # landing entry: dialogs, enter buttons, favicon
     └── game/
         └── main.js     # game entry module
 ```
+
+## Design
+
+"Gyeongbokgung palace at dusk", in dancheong colours. Tokens live in [`src/styles/tokens.css`](src/styles/tokens.css).
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--plum` | `#2E1F3B` | text, dark buttons, dialogs |
+| `--plum-soft` | `#4E3B5E` | secondary text |
+| `--jade` | `#2F7D6B` | Korean subtitle, accuracy |
+| `--lacquer` | `#B8322A` | seal logo, stamp, missed |
+| `--gold` | `#E2B04A` | focus outline, accents |
+| `--hanji` | `#F3E6C4` | cream paper, primary button |
+| `--celadon` | `#A9CFBC` | spare accent |
+
+- Sky (`--sky`): `#7A6497 → #E3A2B6 → #F6C690 → #B98AB4`. Fog (`--fog`): `#C79CBE`.
+- Fonts (Google Fonts): **Nanum Myeongjo** 400/700/800 as `--serif` for titles and captions, **Gowun Dodum** as `--sans` for UI text.
 
 ## Working with Claude
 
@@ -54,7 +74,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 ## Roadmap
 
 - [x] Stage 0: Project setup
-- [ ] Stage 1: Landing page shell
+- [x] Stage 1: Landing page shell
 - [ ] Stage 2: Landing 3D terrain
 - [ ] Stage 3: Landing props
 - [ ] Stage 4: Atmosphere + camera dive
@@ -70,7 +90,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 
 ## Features
 
-_None yet._
+- Landing page with How to play and Credits dialogs
 
 ## Controls
 
