@@ -43,9 +43,15 @@ chopsticks-run/
     │   ├── tokens.css  # design tokens: palette, sky, fonts
     │   └── landing.css # landing page layout, buttons, dialogs
     ├── shared/
-    │   └── seal.js     # seal logo SVG + favicon helper
+    │   ├── seal.js     # seal logo SVG + favicon helper
+    │   ├── three-setup.js # global colour handling + LIGHT_SCALE (import first)
+    │   ├── palette.js  # palette as hex numbers + mat() material helper
+    │   └── textures.js # canvas textures (sky gradient, soft sprite)
     ├── landing/
-    │   └── main.js     # landing entry: dialogs, enter buttons, favicon
+    │   ├── main.js     # landing entry: dialogs, enter buttons, starts the scene
+    │   ├── scene.js    # renderer, camera, lights, fog, sky, resize, render loop
+    │   ├── terrain.js  # ridges, snow-capped far range, water, cliffs, terrace, stairs + prop anchors
+    │   └── clouds.js   # drifting sunset cloud sprites
     └── game/
         └── main.js     # game entry module
 ```
@@ -67,6 +73,15 @@ chopsticks-run/
 - Sky (`--sky`): `#7A6497 → #E3A2B6 → #F6C690 → #B98AB4`. Fog (`--fog`): `#C79CBE`.
 - Fonts (Google Fonts): **Nanum Myeongjo** 400/700/800 as `--serif` for titles and captions, **Gowun Dodum** as `--sans` for UI text.
 
+### How the landing scene works
+
+- **Colour and lighting.** [`src/shared/three-setup.js`](src/shared/three-setup.js) is the first import on both pages. It turns `THREE.ColorManagement` off, so hex colours go straight into the lighting maths the way three.js did before r152, rather than being converted from sRGB to linear first. It also exports `LIGHT_SCALE = Math.PI`, which every light intensity is multiplied by to match the legacy (pre-r155) light units. Together they give the brighter, flatter, painterly dusk we want instead of the darker physically based default. Output is still sRGB with ACES Filmic tone mapping, and canvas textures still declare `SRGBColorSpace`.
+- **Tone mapping.** The renderer outputs sRGB and uses ACES Filmic tone mapping at exposure 0.95, which softens the bright sunset highlights and keeps the lit colours from clipping.
+- **Fog.** Linear fog in `#C79CBE` starts at 32 units and is total at 120. The three mountain ridges sit at different depths, so each one fades a little more into the haze, giving depth without any extra geometry.
+- **Canvas gradient sky.** The sky is a 2×1024 canvas drawn with a vertical gradient and used as `scene.background`, so it costs one tiny texture. About ±1.5/255 of random noise is added per pixel to break up visible colour bands.
+- **Clouds and snow.** Ten flat, faint sprite clouds in peach, pink and lavender drift very slowly behind the ridges (they stay still with reduced motion). The farthest ridge is built as a vertex-coloured grid that fades from lavender to snow near the highest peaks. The lake plane is large enough that fog fully dissolves its far edge, so there is no hard horizon. If WebGL isn't available, the page adds `no-webgl` to `<body>` and the CSS gradient behind the canvas stands in.
+- The hero text fades in only after the first frame has rendered, so it never appears over a blank canvas.
+
 ## Working with Claude
 
 This project is built stage by stage with [Claude Code](https://claude.com/claude-code). [`CLAUDE.md`](CLAUDE.md) holds the project context and the rules Claude follows: the stage-by-stage workflow, code conventions, design tokens, game rules and asset/privacy guidelines. Read it before contributing.
@@ -75,7 +90,8 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 
 - [x] Stage 0: Project setup
 - [x] Stage 1: Landing page shell
-- [ ] Stage 2: Landing 3D terrain
+- [x] Stage 2: Landing 3D terrain
+  - [x] Stage 2.5: Brighter dusk look
 - [ ] Stage 3: Landing props
 - [ ] Stage 4: Atmosphere + camera dive
 - [ ] Stage 5: Game shell + HUD
@@ -91,6 +107,8 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 ## Features
 
 - Landing page with How to play and Credits dialogs
+- Procedural dusk landscape (ridges, water, low-poly cliffs)
+- Soft sunset clouds and snow-capped far peaks
 
 ## Controls
 

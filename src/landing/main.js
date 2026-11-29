@@ -1,7 +1,13 @@
-// Landing page entry: seal logo + favicon, dialogs, and the buttons that
-// lead into the game. The 3D scene arrives in Stage 2.
+// Landing page entry: seal logo + favicon, dialogs, the buttons that lead
+// into the game, and the 3D dusk scene behind it all.
 
+// Must stay the first import: it sets global colour handling before any
+// THREE.Color or material exists.
+import '../shared/three-setup.js';
 import { SEAL_SVG, applySealFavicon } from '../shared/seal.js';
+import { createLandingScene } from './scene.js';
+import { buildTerrain } from './terrain.js';
+import { buildClouds } from './clouds.js';
 
 const GAME_MODES = ['camera', 'mouse'];
 
@@ -43,13 +49,34 @@ function wireEnterButtons() {
   }
 }
 
+/** Build the 3D scene. The hero is revealed after the first frame, or at once without WebGL. */
+function startScene() {
+  const canvas = document.getElementById('scene');
+  const stage = canvas ? createLandingScene(canvas) : null;
+  if (!stage) {
+    document.body.classList.add('no-webgl', 'ready');
+    return;
+  }
+
+  let clouds;
+  try {
+    buildTerrain(stage.scene);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    clouds = buildClouds(stage.scene, { drift: !reducedMotion });
+  } catch (err) {
+    console.error('Landing scene failed to build, keeping the CSS sky.', err);
+    stage.renderer.dispose();
+    document.body.classList.add('no-webgl', 'ready');
+    return;
+  }
+
+  stage.start({
+    onFrame: (dt) => clouds.update(dt),
+    onFirstFrame: () => document.body.classList.add('ready'),
+  });
+}
+
 mountSeal();
 wireDialogs();
 wireEnterButtons();
-
-// Reveal the hero. Later this waits for the 3D scene to be ready.
-if (document.readyState === 'complete') {
-  document.body.classList.add('ready');
-} else {
-  window.addEventListener('load', () => document.body.classList.add('ready'), { once: true });
-}
+startScene();

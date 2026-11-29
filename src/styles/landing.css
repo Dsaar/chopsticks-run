@@ -31,7 +31,7 @@ button {
   outline-offset: 3px;
 }
 
-/* ---------- 3D canvas (filled in Stage 2) ---------- */
+/* ---------- 3D canvas ---------- */
 
 #scene {
   position: fixed;
@@ -40,6 +40,11 @@ button {
   height: 100%;
   display: block;
   z-index: 0;
+}
+
+/* Without WebGL the canvas stays empty and the body's CSS sky shows through. */
+body.no-webgl #scene {
+  display: none;
 }
 
 /* ---------- Header ---------- */
@@ -154,7 +159,7 @@ body.ready .hero {
   position: absolute;
   inset: -22% -18%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(255, 250, 240, 0.42), rgba(255, 250, 240, 0));
+  background: radial-gradient(closest-side, rgba(255, 236, 226, 0.5), rgba(255, 236, 226, 0));
   pointer-events: none;
 }
 
@@ -276,7 +281,9 @@ body.ready .hero {
   font-family: var(--serif);
   font-style: italic;
   font-size: 14px;
-  opacity: 0.9;
+  /* Sits over the pale lake, so plum ink reads better than cream. */
+  color: var(--plum-soft);
+  text-shadow: none;
 }
 
 /* ---------- Dialogs ---------- */

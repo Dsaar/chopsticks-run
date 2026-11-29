@@ -55,6 +55,7 @@ Some of these files don't exist yet. Each stage creates its own.
 
 - Small, focused ES modules with named exports. Keep logic out of the HTML files.
 - Use the **modern three.js API**: `renderer.outputColorSpace = THREE.SRGBColorSpace` and `texture.colorSpace = THREE.SRGBColorSpace`. Never use `outputEncoding` or `sRGBEncoding`.
+- **Match the original's colours (it used three.js r128).** `src/shared/three-setup.js` sets `THREE.ColorManagement.enabled = false` and exports `LIGHT_SCALE = Math.PI`. Import it first in every page entry. Multiply **every** light intensity by `LIGHT_SCALE`. Use colour hex values from the plan as-is. Don't re-enable colour management or "correct" colours to compensate, or the scene goes dark and muddy again.
 - No CDN `<script>` tags for libraries. Everything comes through npm imports. The one exception is MediaPipe's WASM files and hand model, which load from their official URLs at runtime.
 - Animation loops: `requestAnimationFrame`, a `THREE.Clock`, and `dt` clamped to `0.05`. Use frame-rate-independent maths, e.g. `1 - Math.exp(-k * dt)` for smoothing and `1 - (1 - p) ** (dt * 60)` for per-frame chances.
 - Put tunable numbers (gravity, pinch thresholds, speeds) as named constants at the top of their module.
