@@ -32,6 +32,7 @@ Other scripts:
 
 ```
 chopsticks-run/
+├── CLAUDE.md           # project context + rules for Claude
 ├── index.html          # landing page entry
 ├── game.html           # game entry
 ├── vite.config.js      # multi-page config
@@ -45,6 +46,10 @@ chopsticks-run/
     └── game/
         └── main.js     # game entry module
 ```
+
+## Working with Claude
+
+This project is built stage by stage with [Claude Code](https://claude.com/claude-code). [`CLAUDE.md`](CLAUDE.md) holds the project context and the rules Claude follows: the stage-by-stage workflow, code conventions, design tokens, game rules and asset/privacy guidelines. Read it before contributing.
 
 ## Roadmap
 
