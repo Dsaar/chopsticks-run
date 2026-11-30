@@ -17,6 +17,13 @@ export const palette = Object.freeze({
   blossom: 0xec8fae,
   bark: 0x3b2a2c,
   amber: 0xffb35c,
+  doorGlow: 0xffb45a,
+  lanternLight: 0xffae55,
+  lanternBox: 0xffe0a8,
+  lanternGlow: 0xffa640,
+  wood: 0x6e4b35,
+  broth: 0x5a2f1d,
+  steel: 0xc9c6d2,
 });
 
 const DEFAULT_ROUGHNESS = 0.82;

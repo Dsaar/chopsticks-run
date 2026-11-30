@@ -46,12 +46,22 @@ chopsticks-run/
     │   ├── seal.js     # seal logo SVG + favicon helper
     │   ├── three-setup.js # global colour handling + LIGHT_SCALE (import first)
     │   ├── palette.js  # palette as hex numbers + mat() material helper
-    │   └── textures.js # canvas textures (sky gradient, soft sprite)
+    │   ├── textures.js # canvas textures (sky gradient, soft sprite, roof stripes)
+    │   ├── models.js   # model slots: procedural fallbacks a .glb can replace later
+    │   └── random.js   # seeded PRNG so procedural scenery is stable
     ├── landing/
     │   ├── main.js     # landing entry: dialogs, enter buttons, starts the scene
     │   ├── scene.js    # renderer, camera, lights, fog, sky, resize, render loop
     │   ├── terrain.js  # ridges, snow-capped far range, water, cliffs, terrace, stairs + prop anchors
-    │   └── clouds.js   # drifting sunset cloud sprites
+    │   ├── clouds.js   # drifting sunset cloud sprites
+    │   └── props/
+    │       ├── index.js   # buildProps(): adds every prop below
+    │       ├── hanok.js   # palace hall + makeRoof() curved roof
+    │       ├── bridge.js  # arched bridge over the lake
+    │       ├── lantern.js # stone lanterns + their point lights
+    │       ├── tree.js    # blossom trees
+    │       ├── bowl.js    # bowl on its stone pedestal
+    │       └── fork.js    # the hovering fork + FORK_HOME
     └── game/
         └── main.js     # game entry module
 ```
@@ -81,6 +91,7 @@ chopsticks-run/
 - **Canvas gradient sky.** The sky is a 2×1024 canvas drawn with a vertical gradient and used as `scene.background`, so it costs one tiny texture. About ±1.5/255 of random noise is added per pixel to break up visible colour bands.
 - **Clouds and snow.** Ten flat, faint sprite clouds in peach, pink and lavender drift very slowly behind the ridges (they stay still with reduced motion). The farthest ridge is built as a vertex-coloured grid that fades from lavender to snow near the highest peaks. The lake plane is large enough that fog fully dissolves its far edge, so there is no hard horizon. If WebGL isn't available, the page adds `no-webgl` to `<body>` and the CSS gradient behind the canvas stands in.
 - The hero text fades in only after the first frame has rendered, so it never appears over a blank canvas.
+- **Model slots.** Every prop lives in a named slot made by `makeSlot(name, fallback, place, parent)` in [`src/shared/models.js`](src/shared/models.js). The slot is a Group placed at `place` (`x`, `y`, `z`, `rotY`) that holds a procedural fallback built in code, and it records `{ group, fallback, place }`, where `place.width` or `place.height` is the size a real model should be scaled to. In Stage 12 a `.glb` from `public/models/` can swap in for the fallback inside the same Group. Lights belong to the slot group rather than the fallback, so they survive the swap.
 
 ## Working with Claude
 
@@ -92,7 +103,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - [x] Stage 1: Landing page shell
 - [x] Stage 2: Landing 3D terrain
   - [x] Stage 2.5: Brighter dusk look
-- [ ] Stage 3: Landing props
+- [x] Stage 3: Landing props
 - [ ] Stage 4: Atmosphere + camera dive
 - [ ] Stage 5: Game shell + HUD
 - [ ] Stage 6: Mouse input
@@ -109,6 +120,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - Landing page with How to play and Credits dialogs
 - Procedural dusk landscape (ridges, water, low-poly cliffs)
 - Soft sunset clouds and snow-capped far peaks
+- Procedural hanok palace with curved roof, arched bridge, stone lanterns, blossom trees, bowl and fork
 
 ## Controls
 

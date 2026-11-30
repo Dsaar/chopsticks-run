@@ -8,6 +8,7 @@ import { SEAL_SVG, applySealFavicon } from '../shared/seal.js';
 import { createLandingScene } from './scene.js';
 import { buildTerrain } from './terrain.js';
 import { buildClouds } from './clouds.js';
+import { buildProps } from './props/index.js';
 
 const GAME_MODES = ['camera', 'mouse'];
 
@@ -61,6 +62,7 @@ function startScene() {
   let clouds;
   try {
     buildTerrain(stage.scene);
+    buildProps(stage.scene);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     clouds = buildClouds(stage.scene, { drift: !reducedMotion });
   } catch (err) {

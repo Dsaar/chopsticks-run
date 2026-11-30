@@ -68,3 +68,38 @@ export function softSpriteTexture() {
   softSprite.colorSpace = THREE.SRGBColorSpace;
   return softSprite;
 }
+
+/**
+ * Vertical stripes on a solid base, for roof tiles and similar repeats.
+ * Every `period` px gets a lighter stripe and, halfway along, a darker one.
+ * The canvas width is a whole number of periods so the texture tiles seamlessly.
+ * @param {object} opts
+ * @param {string} opts.base   base CSS colour
+ * @param {string} opts.light  lighter stripe colour
+ * @param {string} opts.dark   darker stripe colour
+ * @param {number} [opts.period]  px between stripes
+ * @param {number} [opts.periods] stripes per texture
+ * @param {[number, number]} [opts.repeat]  texture repeat (u, v)
+ * @returns {THREE.CanvasTexture} an sRGB, repeat-wrapped texture
+ */
+export function stripeTexture({ base, light, dark, period = 10, periods = 6, repeat = [1, 1] }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = period * periods;
+  canvas.height = 8;
+
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let x = 0; x < canvas.width; x += period) {
+    ctx.fillStyle = light;
+    ctx.fillRect(x, 0, Math.max(1, Math.round(period * 0.3)), canvas.height);
+    ctx.fillStyle = dark;
+    ctx.fillRect(x + Math.round(period * 0.6), 0, Math.max(1, Math.round(period * 0.2)), canvas.height);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(...repeat);
+  return texture;
+}
