@@ -1,4 +1,4 @@
-/* Landing page: header, hero, footer and dialogs over the (future) 3D scene. */
+/* Landing page: header, hero, footer and dialogs over the 3D scene, plus the dive veil. */
 
 *,
 *::before,
@@ -471,5 +471,35 @@ body.ready .hero {
   .hero,
   body.ready .hero {
     transform: none;
+  }
+}
+
+/* ---------- Leaving: the dive into the bowl ---------- */
+
+/* The UI fades away as the camera starts to dive. The extra .ready on the
+   hero outranks the hero's own reveal rules, reduced motion included. */
+body.leaving .site-header,
+body.leaving .site-footer,
+body.ready.leaving .hero {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+/* Full-screen plum veil; its opacity is driven from camera.js. */
+#veil {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--plum);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.leaving .site-header,
+  body.leaving .site-footer,
+  body.ready.leaving .hero {
+    transition-duration: 0.3s;
   }
 }

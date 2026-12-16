@@ -1,8 +1,10 @@
-// Landing scene core: renderer, scene, camera, lights, resize and render loop.
+// Landing scene core: renderer, scene, camera rig, lights, resize and the
+// render loop that drives every animated part of the landing.
 
 import * as THREE from 'three';
 import { gradientTexture } from '../shared/textures.js';
 import { LIGHT_SCALE } from '../shared/three-setup.js';
+import { createCameraRig } from './camera.js';
 
 const MAX_PIXEL_RATIO = 1.75;
 const EXPOSURE = 0.95;
@@ -12,11 +14,9 @@ const FOG_COLOR = 0xc79cbe;
 const FOG_NEAR = 32;
 const FOG_FAR = 120;
 
-const CAMERA_FOV = 38;
+// Position, target and fov come from the framing in camera.js.
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 300;
-const CAMERA_POSITION = new THREE.Vector3(1.6, 1.8, 20);
-const CAMERA_TARGET = new THREE.Vector3(1, 0, 0);
 
 const SKY_STOPS = [
   [0, '#6F5A90'],
@@ -29,8 +29,11 @@ const SKY_STOPS = [
 /**
  * Build the renderer, scene and camera on `canvas`.
  * Returns null if WebGL is unavailable, so the caller can fall back to the CSS sky.
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} [opts]
+ * @param {boolean} [opts.reducedMotion]  passed on to the camera rig
  */
-export function createLandingScene(canvas) {
+export function createLandingScene(canvas, { reducedMotion = false } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -47,9 +50,8 @@ export function createLandingScene(canvas) {
   scene.fog = new THREE.Fog(FOG_COLOR, FOG_NEAR, FOG_FAR);
   scene.background = gradientTexture(SKY_STOPS);
 
-  const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, CAMERA_NEAR, CAMERA_FAR);
-  camera.position.copy(CAMERA_POSITION);
-  camera.lookAt(CAMERA_TARGET);
+  const camera = new THREE.PerspectiveCamera(50, 1, CAMERA_NEAR, CAMERA_FAR);
+  const cameraRig = createCameraRig(camera, { reducedMotion });
 
   addLights(scene);
 
@@ -59,26 +61,38 @@ export function createLandingScene(canvas) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     // false: leave the canvas CSS size to landing.css.
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    // Re-picks the portrait / tablet / desktop framing.
+    cameraRig.setAspect(width / height);
   }
   resize();
   window.addEventListener('resize', resize);
 
+  /** @type {Array<(dt: number, elapsed: number) => void>} */
+  const updaters = [];
+
+  /** Register something to animate (clouds, atmosphere...). It runs every frame, before the camera. */
+  function addUpdater(fn) {
+    updaters.push(fn);
+  }
+
   /**
    * Start the render loop.
    * @param {object} [hooks]
-   * @param {(dt: number, elapsed: number) => void} [hooks.onFrame] runs before each render
    * @param {() => void} [hooks.onFirstFrame] runs once, after the first render
    */
-  function start({ onFrame, onFirstFrame } = {}) {
-    const clock = new THREE.Clock();
+  function start({ onFirstFrame } = {}) {
+    const timer = new THREE.Timer();
+    // Page Visibility API: no huge delta after the tab was hidden.
+    timer.connect(document);
     let firstFrameDone = false;
 
-    function tick() {
+    function tick(timestamp) {
       requestAnimationFrame(tick);
-      const dt = Math.min(clock.getDelta(), MAX_DT);
-      onFrame?.(dt, clock.elapsedTime);
+      timer.update(timestamp);
+      const dt = Math.min(timer.getDelta(), MAX_DT);
+      const elapsed = timer.getElapsed();
+      for (const update of updaters) update(dt, elapsed);
+      cameraRig.update(dt);
       renderer.render(scene, camera);
       if (!firstFrameDone) {
         firstFrameDone = true;
@@ -88,7 +102,7 @@ export function createLandingScene(canvas) {
     requestAnimationFrame(tick);
   }
 
-  return { renderer, scene, camera, start };
+  return { renderer, scene, camera, cameraRig, addUpdater, start };
 }
 
 function addLights(scene) {

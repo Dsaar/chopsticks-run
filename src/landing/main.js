@@ -9,16 +9,21 @@ import { createLandingScene } from './scene.js';
 import { buildTerrain } from './terrain.js';
 import { buildClouds } from './clouds.js';
 import { buildProps } from './props/index.js';
+import { buildAtmosphere } from './atmosphere.js';
+import { createDive } from './camera.js';
 
 const GAME_MODES = ['camera', 'mouse'];
 
-/**
- * Go to the game in the given mode. Kept as its own function so a later
- * stage can swap in the camera dive before navigating.
- */
+// Checked once; every animated part of the landing reads this.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Set by init(): runs the dive (or the quick fade) and then navigates. */
+let leaveFor = (url) => window.location.assign(url);
+
+/** Go to the game in the given mode, diving into the bowl on the way. */
 export function enterGame(mode) {
   const safeMode = GAME_MODES.includes(mode) ? mode : 'mouse';
-  window.location.href = `game.html?mode=${safeMode}`;
+  leaveFor(`game.html?mode=${safeMode}`);
 }
 
 function mountSeal() {
@@ -50,35 +55,61 @@ function wireEnterButtons() {
   }
 }
 
-/** Build the 3D scene. The hero is revealed after the first frame, or at once without WebGL. */
+/**
+ * Build the 3D scene. The hero is revealed after the first frame, or at once without WebGL.
+ * @returns {{ rig: object, bowl: import('three').Vector3, atmosphere: object } | null}
+ *   null when there is no 3D scene to dive through
+ */
 function startScene() {
   const canvas = document.getElementById('scene');
-  const stage = canvas ? createLandingScene(canvas) : null;
+  const stage = canvas ? createLandingScene(canvas, { reducedMotion }) : null;
   if (!stage) {
     document.body.classList.add('no-webgl', 'ready');
-    return;
+    return null;
   }
 
-  let clouds;
+  let clouds, props, atmosphere;
   try {
     buildTerrain(stage.scene);
-    buildProps(stage.scene);
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    props = buildProps(stage.scene);
     clouds = buildClouds(stage.scene, { drift: !reducedMotion });
+    atmosphere = buildAtmosphere(
+      stage.scene,
+      {
+        lanternLights: props.lanterns.lights,
+        fork: props.fork.group,
+        bowl: props.bowl.slot.group.position,
+      },
+      { reducedMotion },
+    );
   } catch (err) {
     console.error('Landing scene failed to build, keeping the CSS sky.', err);
     stage.renderer.dispose();
     document.body.classList.add('no-webgl', 'ready');
-    return;
+    return null;
   }
 
+  stage.addUpdater(clouds.update);
+  stage.addUpdater(atmosphere.update);
   stage.start({
-    onFrame: (dt) => clouds.update(dt),
     onFirstFrame: () => document.body.classList.add('ready'),
+  });
+
+  return { rig: stage.cameraRig, bowl: props.bowl.slot.group.position, atmosphere };
+}
+
+function init() {
+  mountSeal();
+  wireDialogs();
+  wireEnterButtons();
+  const world = startScene();
+  leaveFor = createDive({
+    rig: world?.rig ?? null,
+    bowl: world?.bowl ?? null,
+    veil: document.getElementById('veil'),
+    reducedMotion,
+    onProgress: (eased) => world?.atmosphere.setDive(eased),
   });
 }
 
-mountSeal();
-wireDialogs();
-wireEnterButtons();
-startScene();
+init();

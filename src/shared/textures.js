@@ -7,6 +7,10 @@ const GRADIENT_HEIGHT = 1024;
 const GRADIENT_NOISE = 1.5; // ± per channel, out of 255, to break up banding
 
 const SOFT_SPRITE_SIZE = 128;
+const PETAL_SIZE = 64;
+const PETAL_ROTATION = 0.6; // radians
+const PETAL_CENTER = '#FFF1F5';
+const PETAL_EDGE = '#F29BB6';
 
 /**
  * Vertical gradient texture, top to bottom, with faint noise against banding.
@@ -43,14 +47,14 @@ export function gradientTexture(stops, { noise = GRADIENT_NOISE } = {}) {
   return texture;
 }
 
-let softSprite = null;
+let whiteSoftSprite = null;
 
 /**
  * A white radial blob that fades smoothly to transparent at the edge.
  * Shared and cached: tint it with the material colour, never dispose it per use.
  */
 export function softSpriteTexture() {
-  if (softSprite) return softSprite;
+  if (whiteSoftSprite) return whiteSoftSprite;
 
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SOFT_SPRITE_SIZE;
@@ -64,9 +68,81 @@ export function softSpriteTexture() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, SOFT_SPRITE_SIZE, SOFT_SPRITE_SIZE);
 
-  softSprite = new THREE.CanvasTexture(canvas);
-  softSprite.colorSpace = THREE.SRGBColorSpace;
-  return softSprite;
+  whiteSoftSprite = new THREE.CanvasTexture(canvas);
+  whiteSoftSprite.colorSpace = THREE.SRGBColorSpace;
+  return whiteSoftSprite;
+}
+
+const softSpriteCache = new Map();
+
+/**
+ * A radial blob that runs from `color` in the middle to fully transparent at
+ * the edge. Cached per colour, so treat the result as shared: never dispose it.
+ * @param {string} color  any CSS colour, alpha included (e.g. 'rgba(246,228,240,0.9)')
+ * @returns {THREE.CanvasTexture} an sRGB texture
+ */
+export function softSprite(color) {
+  const cached = softSpriteCache.get(color);
+  if (cached) return cached;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SOFT_SPRITE_SIZE;
+  const ctx = canvas.getContext('2d');
+  const r = SOFT_SPRITE_SIZE / 2;
+  const gradient = ctx.createRadialGradient(r, r, 0, r, r, r);
+  gradient.addColorStop(0, color);
+  // Fade to the same colour at zero alpha so the edge never greys out.
+  gradient.addColorStop(1, transparentOf(ctx, color));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, SOFT_SPRITE_SIZE, SOFT_SPRITE_SIZE);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  softSpriteCache.set(color, texture);
+  return texture;
+}
+
+/** `color` with its alpha set to 0, as an rgba() string. Paints one pixel to read the RGB back. */
+function transparentOf(ctx, color) {
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 1;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  ctx.clearRect(0, 0, 1, 1);
+  // getImageData un-premultiplies, which is lossy at low alpha; fall back to white.
+  return a > 0 ? `rgba(${r},${g},${b},0)` : 'rgba(255,255,255,0)';
+}
+
+let petal = null;
+
+/**
+ * A small pink petal: a tilted ellipse shading from pale blush in the middle
+ * to blossom pink at the rim, transparent outside. Shared and cached.
+ */
+export function petalTexture() {
+  if (petal) return petal;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = PETAL_SIZE;
+  const ctx = canvas.getContext('2d');
+  const half = PETAL_SIZE / 2;
+  const rx = half * 0.88;
+  const ry = half * 0.5;
+
+  ctx.translate(half, half);
+  ctx.rotate(PETAL_ROTATION);
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  gradient.addColorStop(0, PETAL_CENTER);
+  gradient.addColorStop(1, PETAL_EDGE);
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  petal = new THREE.CanvasTexture(canvas);
+  petal.colorSpace = THREE.SRGBColorSpace;
+  return petal;
 }
 
 /**

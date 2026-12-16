@@ -46,12 +46,14 @@ chopsticks-run/
     │   ├── seal.js     # seal logo SVG + favicon helper
     │   ├── three-setup.js # global colour handling + LIGHT_SCALE (import first)
     │   ├── palette.js  # palette as hex numbers + mat() material helper
-    │   ├── textures.js # canvas textures (sky gradient, soft sprite, roof stripes)
+    │   ├── textures.js # canvas textures (sky gradient, soft sprites, petal, roof stripes)
     │   ├── models.js   # model slots: procedural fallbacks a .glb can replace later
     │   └── random.js   # seeded PRNG so procedural scenery is stable
     ├── landing/
     │   ├── main.js     # landing entry: dialogs, enter buttons, starts the scene
     │   ├── scene.js    # renderer, camera, lights, fog, sky, resize, render loop
+    │   ├── camera.js   # framing per aspect ratio, intro push-in, parallax, dive into the bowl
+    │   ├── atmosphere.js # petals, valley mist, bowl steam, lantern flicker, ghostly fork
     │   ├── terrain.js  # ridges, snow-capped far range, water, cliffs, terrace, stairs + prop anchors
     │   ├── clouds.js   # drifting sunset cloud sprites
     │   └── props/
@@ -91,6 +93,9 @@ chopsticks-run/
 - **Canvas gradient sky.** The sky is a 2×1024 canvas drawn with a vertical gradient and used as `scene.background`, so it costs one tiny texture. About ±1.5/255 of random noise is added per pixel to break up visible colour bands.
 - **Clouds and snow.** Ten flat, faint sprite clouds in peach, pink and lavender drift very slowly behind the ridges (they stay still with reduced motion). The farthest ridge is built as a vertex-coloured grid that fades from lavender to snow near the highest peaks. The lake plane is large enough that fog fully dissolves its far edge, so there is no hard horizon. If WebGL isn't available, the page adds `no-webgl` to `<body>` and the CSS gradient behind the canvas stands in.
 - The hero text fades in only after the first frame has rendered, so it never appears over a blank canvas.
+- **Render loop.** `scene.js` runs one `requestAnimationFrame` loop with a `THREE.Timer`, `dt` clamped to 0.05 s. The timer is connected to the document, so switching tabs doesn't produce one giant time step on return. Modules register with `addUpdater(fn)`, which is called with `(dt, elapsed)` each frame. The camera rig always updates last, just before the render.
+- **Camera.** [`src/landing/camera.js`](src/landing/camera.js) picks a framing from the aspect ratio on every resize: portrait (< 0.9), tablet (< 1.35) or desktop. The intro starts 4.5 units further back along the view line and 1.4 higher, and eases into the framing over 2.8 s. Pointer parallax is smoothed with `1 - exp(-3·dt)`.
+- **The dive.** Pressing Play fades the UI (`body.leaving`) and flies the camera along a quadratic Bézier into the bowl over exactly 2 s of wall-clock time (`performance.now()`), so a slow GPU can't stretch it. The Bézier's control point is the halfway point, raised 1.2 and pushed 1.5 toward the bowl. The fov widens by 45%, the steam thickens, and the `#veil` closes over the last 30% before `game.html?mode=…` opens. Coming back with the Back button resets the camera, veil and UI.
 - **Model slots.** Every prop lives in a named slot made by `makeSlot(name, fallback, place, parent)` in [`src/shared/models.js`](src/shared/models.js). The slot is a Group placed at `place` (`x`, `y`, `z`, `rotY`) that holds a procedural fallback built in code, and it records `{ group, fallback, place }`, where `place.width` or `place.height` is the size a real model should be scaled to. In Stage 12 a `.glb` from `public/models/` can swap in for the fallback inside the same Group. Lights belong to the slot group rather than the fallback, so they survive the swap.
 
 ## Working with Claude
@@ -104,7 +109,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - [x] Stage 2: Landing 3D terrain
   - [x] Stage 2.5: Brighter dusk look
 - [x] Stage 3: Landing props
-- [ ] Stage 4: Atmosphere + camera dive
+- [x] Stage 4: Atmosphere + camera dive
 - [ ] Stage 5: Game shell + HUD
 - [ ] Stage 6: Mouse input
 - [ ] Stage 7: Items + deck
@@ -121,7 +126,14 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - Procedural dusk landscape (ridges, water, low-poly cliffs)
 - Soft sunset clouds and snow-capped far peaks
 - Procedural hanok palace with curved roof, arched bridge, stone lanterns, blossom trees, bowl and fork
+- Falling petals, drifting mist, bowl steam, flickering lanterns and a ghostly fork
+- Intro push-in and mouse parallax
+- Camera dive into the bowl when you press Play
 
 ## Controls
 
-_None yet._
+- **Landing page:** move the mouse to tilt the view a little. Press **Play**, **Start with Camera** or **Play with Mouse** to dive into the bowl and start the game.
+
+### Reduced motion
+
+If your system asks for reduced motion (`prefers-reduced-motion: reduce`), the landing page keeps still. The camera starts in place with no push-in and no parallax. Petals (fewer of them), mist and clouds don't move, and the lanterns don't flicker. The fork stays put and only fades gently, and the steam keeps rising. Pressing Play skips the dive: the screen fades to plum in 0.35 s and the game opens.
