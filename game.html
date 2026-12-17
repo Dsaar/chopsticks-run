@@ -4,10 +4,68 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chopstick Simulator · Chopsticks Run</title>
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/game.css" />
   </head>
   <body>
-    <h1>Chopstick Simulator</h1>
-    <a href="/index.html">Back to landing</a>
+    <!-- Layer 0: webcam feed (Stage 10). Processed locally, never uploaded. -->
+    <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
+    <!-- Layer 1 -->
+    <div id="vignette" aria-hidden="true"></div>
+    <!-- Layer 2: transparent three.js layer -->
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <!-- Layer 3: HUD -->
+    <section class="hud-panel hud-stats" aria-label="Score">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat__label">Caught</span>
+          <span class="stat__value stat__value--caught" id="statCaught">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Missed</span>
+          <span class="stat__value stat__value--missed" id="statMissed">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Dishes</span>
+          <span class="stat__value" id="statDishes">0/15</span>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="legend__swatch legend__swatch--heavy" aria-hidden="true"></span>Stone tofu: heavy</li>
+        <li><span class="legend__swatch legend__swatch--slippery" aria-hidden="true"></span>Cherry tomato: slippery</li>
+      </ul>
+    </section>
+
+    <section class="hud-panel hud-pinch" aria-label="Pinch">
+      <p class="hud-pinch__hand" id="handStatus">Hand: —</p>
+      <p class="hud-pinch__label" id="pinchLabel">PINCH</p>
+      <div class="meter" aria-hidden="true"><div class="meter__fill" id="pinchFill"></div></div>
+    </section>
+
+    <p class="hud-hint">Pinch thumb + index on a falling item, carry it to the bowl, release to drop it in.</p>
+
+    <!-- Filled in later stages -->
+    <div id="factCard" hidden></div>
+    <div id="fnfResult" hidden></div>
+
+    <!-- Start overlay: shown only when the URL has no ?mode= -->
+    <dialog id="startOverlay" class="start" aria-labelledby="startTitle">
+      <h1 class="start__title" id="startTitle">Chopstick <span>Simulator!</span></h1>
+      <p class="start__pitch">Supper is raining down. Pinch it out of the air and land it in the bowl.</p>
+      <ul class="start__rules">
+        <li>Touch thumb and index finger together to grab.</li>
+        <li>Carry the dish over the bowl and open your fingers to drop it.</li>
+        <li>Fifteen dishes a round. Let one fall and it counts as missed.</li>
+        <li>Not everything that falls is food. Bowl a fake and the round is over.</li>
+      </ul>
+      <div class="start__actions">
+        <button type="button" class="pill pill--coral" data-mode="camera">Start with Camera</button>
+        <button type="button" class="pill pill--ghost" data-mode="mouse">Play with Mouse</button>
+      </div>
+      <p class="start__status" id="status" role="status">Your camera feed stays in this browser.</p>
+    </dialog>
+
     <script type="module" src="/src/game/main.js"></script>
   </body>
 </html>

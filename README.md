@@ -41,7 +41,8 @@ chopsticks-run/
 └── src/
     ├── styles/
     │   ├── tokens.css  # design tokens: palette, sky, fonts
-    │   └── landing.css # landing page layout, buttons, dialogs
+    │   ├── landing.css # landing page layout, buttons, dialogs
+    │   └── game.css    # game layers (webcam, vignette, canvas), HUD, start overlay
     ├── shared/
     │   ├── seal.js     # seal logo SVG + favicon helper
     │   ├── three-setup.js # global colour handling + LIGHT_SCALE (import first)
@@ -65,7 +66,9 @@ chopsticks-run/
     │       ├── bowl.js    # bowl on its stone pedestal
     │       └── fork.js    # the hovering fork + FORK_HOME
     └── game/
-        └── main.js     # game entry module
+        ├── main.js     # game entry: mode from ?mode=, start overlay, render loop
+        ├── world.js    # transparent renderer, ortho camera, screen↔world mapping, lights, bowl
+        └── hud.js      # stats, pinch meter, status line, start overlay
 ```
 
 ## Design
@@ -110,7 +113,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
   - [x] Stage 2.5: Brighter dusk look
 - [x] Stage 3: Landing props
 - [x] Stage 4: Atmosphere + camera dive
-- [ ] Stage 5: Game shell + HUD
+- [x] Stage 5: Game shell + HUD
 - [ ] Stage 6: Mouse input
 - [ ] Stage 7: Items + deck
 - [ ] Stage 8: Grab + physics + sound
@@ -129,6 +132,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - Falling petals, drifting mist, bowl steam, flickering lanterns and a ghostly fork
 - Intro push-in and mouse parallax
 - Camera dive into the bowl when you press Play
+- Game page with frosted HUD and porcelain bowl
 
 ## Controls
 

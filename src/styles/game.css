@@ -1,0 +1,330 @@
+/* Game page: webcam, vignette, transparent 3D layer, then HUD and overlays.
+   A dark, warm theme of its own so the webcam feed stays readable. */
+
+:root {
+  --hud-panel: rgba(20, 14, 10, 0.62);
+  --hud-border: rgba(255, 255, 255, 0.12);
+  --hud-muted: rgba(255, 255, 255, 0.6);
+  --mint: #6ee7a0;
+  --coral: #ff7a6b;
+  --coral-title: #ff6b5b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: radial-gradient(circle at 50% 30%, #3a2a22 0%, #16100d 70%);
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ── Layers ─────────────────────────────────────────────────────────── */
+
+#webcam,
+#vignette,
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#webcam {
+  z-index: 0;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror, so moving right moves right */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+#webcam.on {
+  opacity: 1;
+}
+
+#vignette {
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+
+#scene {
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── HUD panels ─────────────────────────────────────────────────────── */
+
+.hud-panel {
+  position: fixed;
+  z-index: 3;
+  top: 16px;
+  padding: 12px 16px;
+  background: var(--hud-panel);
+  border: 1px solid var(--hud-border);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hud-stats {
+  left: 16px;
+}
+
+.stats {
+  display: flex;
+  gap: 22px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-muted);
+}
+
+.stat__value {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__value--caught {
+  color: var(--mint);
+}
+
+.stat__value--missed {
+  color: var(--coral);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--hud-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend__swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+}
+
+.legend__swatch--heavy {
+  background: #8a8a8a;
+  border-radius: 2px;
+}
+
+.legend__swatch--slippery {
+  background: #e5392f;
+  border-radius: 50%;
+}
+
+.hud-pinch {
+  right: 16px;
+  min-width: 150px;
+  text-align: right;
+}
+
+.hud-pinch__hand {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hud-muted);
+}
+
+.hud-pinch__label {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.35);
+  transition: color 0.15s ease;
+}
+
+.hud-pinch__label.on {
+  color: var(--mint);
+}
+
+.meter {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+.meter__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--mint));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hud-hint {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+/* Later stages: fact card (9) and results (11). */
+#factCard,
+#fnfResult {
+  position: fixed;
+  z-index: 4;
+}
+
+/* ── Start overlay ──────────────────────────────────────────────────── */
+
+.start {
+  width: min(460px, calc(100% - 32px));
+  padding: 28px 28px 22px;
+  color: #fff;
+  background: linear-gradient(160deg, #3b2a20 0%, #1c1410 100%);
+  border: 1px solid var(--hud-border);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.start::backdrop {
+  background: rgba(10, 7, 5, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.start__title {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.start__title span {
+  color: var(--coral-title);
+}
+
+.start__pitch {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.start__rules {
+  margin: 0 0 20px;
+  padding-left: 1.2em;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pill {
+  padding: 11px 22px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.pill--coral {
+  background: var(--coral-title);
+}
+
+.pill--coral:hover {
+  filter: brightness(1.08);
+}
+
+.pill--ghost {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pill--ghost:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.start__status {
+  min-height: 1.4em;
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+@media (max-width: 560px) {
+  .stats {
+    gap: 14px;
+  }
+
+  .stat__value {
+    font-size: 22px;
+  }
+
+  .hud-pinch {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #webcam,
+  .hud-pinch__label,
+  .pill {
+    transition: none;
+  }
+}
