@@ -5,14 +5,23 @@
 import '../shared/three-setup.js';
 
 import * as THREE from 'three';
-import { initWorld } from './world.js';
+import { initWorld, worldToScreen, VIEW_H } from './world.js';
 import * as hud from './hud.js';
 import { initInput, setMouseMode, resolveInput, createCursorView } from './input.js';
+import {
+  DECK_SIZE,
+  FIRST_SPAWN_DELAY,
+  buildDeck,
+  spawnInterval,
+  spawnItem,
+  stepFalling,
+  isMissed,
+  removeItem,
+  loadItemData,
+} from './items.js';
 
 const MAX_DT = 0.05;
 const MODES = ['camera', 'mouse'];
-// Dishes per round. The deck (Stage 7) takes this over.
-const TOTAL_DISHES = 15;
 const MOUSE_HINT = 'Mouse: hold button to pinch';
 
 /** @type {'menu' | 'playing' | 'ending' | 'results' | 'dead'} */
@@ -21,8 +30,23 @@ let state = 'menu';
 const world = initWorld(document.getElementById('scene'));
 const cursorView = world ? createCursorView(world.scene) : null;
 
+/** Everything about the current round. Reset by resetRound(). */
+const round = {
+  deck: [],
+  /** @type {import('./items.js').Item[]} */
+  items: [],
+  spawned: 0,
+  caught: 0,
+  missed: 0,
+  time: 0, // seconds since the round started
+  nextSpawnAt: FIRST_SPAWN_DELAY,
+};
+
+// Facts aren't shown until Stage 9; the built-in copy covers us meanwhile.
+loadItemData();
+
 initInput();
-hud.update({ caught: 0, missed: 0, spawned: 0, total: TOTAL_DISHES });
+refreshStats();
 hud.setPinch({ label: 'Hand: —', on: false, fill: 0 });
 
 const modeParam = new URLSearchParams(window.location.search).get('mode');
@@ -49,7 +73,24 @@ function begin(mode) {
 
 function startGame() {
   hud.hideStartOverlay();
+  resetRound();
   state = 'playing';
+}
+
+function resetRound() {
+  if (world) for (const item of round.items) removeItem(world.scene, item);
+  round.deck = buildDeck();
+  round.items = [];
+  round.spawned = 0;
+  round.caught = 0;
+  round.missed = 0;
+  round.time = 0;
+  round.nextSpawnAt = FIRST_SPAWN_DELAY;
+  refreshStats();
+}
+
+function refreshStats() {
+  hud.update({ caught: round.caught, missed: round.missed, spawned: round.spawned, total: DECK_SIZE });
 }
 
 // Last values pushed to the pinch panel, so the DOM is only touched on change.
@@ -72,7 +113,50 @@ function update(dt) {
   cursorView?.update(cursor);
   if (cursor.source === 'mouse') showMousePinch(cursor.pinching);
 
-  // TODO(Stage 7+): spawn items and step physics with dt.
+  round.time += dt;
+  spawnDue();
+  stepItems(dt);
+
+  if (round.deck.length === 0 && round.items.length === 0) endRound();
+}
+
+/** Serve the next card from the deck once its time has come. */
+function spawnDue() {
+  if (round.deck.length === 0 || round.time < round.nextSpawnAt) return;
+  const kind = round.deck.pop();
+  round.items.push(spawnItem(world.scene, kind, round.spawned));
+  round.spawned++;
+  round.nextSpawnAt += spawnInterval(round.spawned);
+  refreshStats();
+}
+
+/** Move every item; drop the ones that fell off the bottom as misses. */
+function stepItems(dt) {
+  for (let i = round.items.length - 1; i >= 0; i--) {
+    const item = round.items[i];
+    // TODO(Stage 8): held, dropping and bowled modes.
+    if (item.mode === 'falling') stepFalling(item, dt, round.time);
+
+    if (isMissed(item)) {
+      const at = worldToScreen(item.mesh.position.x, -VIEW_H / 2);
+      hud.pop('Miss', at.x, at.y, 'var(--coral)');
+      removeItem(world.scene, item);
+      round.items.splice(i, 1);
+      round.missed++;
+      refreshStats();
+    }
+  }
+}
+
+function endRound() {
+  state = 'results';
+  // TODO(Stage 11): show the results card.
+  console.log('Round over', {
+    caught: round.caught,
+    missed: round.missed,
+    dishes: DECK_SIZE,
+    accuracy: round.caught / DECK_SIZE,
+  });
 }
 
 if (world) {

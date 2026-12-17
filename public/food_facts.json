@@ -1,0 +1,112 @@
+{
+  "license": "Fact text paraphrased from Wikipedia (CC BY-SA 4.0)",
+  "items": [
+    {
+      "id": "nigiri",
+      "name": "Salmon Nigiri",
+      "category": "food",
+      "fact": "Nigiri started out as quick street-stall food in 19th-century Edo, today's Tokyo. Raw salmon on top is a much newer idea: it only caught on in Japan after Norwegian fish exporters promoted it there in the 1980s.",
+      "source": "https://en.wikipedia.org/wiki/Sushi"
+    },
+    {
+      "id": "tamago",
+      "name": "Tamago",
+      "category": "food",
+      "fact": "Tamago is a rolled omelette built from many thin layers of egg, each one cooked and rolled up in turn in a special rectangular pan. Many cooks sweeten it with sugar or mirin.",
+      "source": "https://en.wikipedia.org/wiki/Tamagoyaki"
+    },
+    {
+      "id": "gyoza",
+      "name": "Gyoza",
+      "category": "food",
+      "fact": "Gyoza are Japan's take on Chinese jiaozi. They spread across Japan after the Second World War, brought home by people returning from northeast China, and are usually pan-fried until one side is crisp.",
+      "source": "https://en.wikipedia.org/wiki/Jiaozi"
+    },
+    {
+      "id": "stone_tofu",
+      "name": "Stone Tofu",
+      "category": "food",
+      "fact": "Tofu is made a lot like cheese: soy milk is curdled, then the curds are pressed into solid blocks. Legend credits its invention to a Chinese prince, Liu An, more than 2,000 years ago.",
+      "source": "https://en.wikipedia.org/wiki/Tofu"
+    },
+    {
+      "id": "cherry_tomato",
+      "name": "Cherry Tomato",
+      "category": "food",
+      "fact": "Cherry tomatoes are thought to be a natural cross between pea-sized wild currant tomatoes and the bigger tomatoes grown in gardens.",
+      "source": "https://en.wikipedia.org/wiki/Cherry_tomato"
+    },
+    {
+      "id": "rubber_duck",
+      "name": "Rubber Duck",
+      "category": "hazard",
+      "looksLike": "tamago",
+      "fact": "In 1992 a shipping container of almost 29,000 plastic bath toys, ducks included, fell into the Pacific. Oceanographers used the places where they washed up to study ocean currents.",
+      "source": "https://en.wikipedia.org/wiki/Friendly_Floatees",
+      "deathLine": "Fowl play! Your omelette just quacked back."
+    },
+    {
+      "id": "soap_bar",
+      "name": "Bar of Soap",
+      "category": "hazard",
+      "looksLike": "stone_tofu",
+      "fact": "Each soap molecule has one end that clings to water and one that clings to grease, so it can grab oil and carry it away in the rinse.",
+      "source": "https://en.wikipedia.org/wiki/Soap",
+      "deathLine": "That tofu was soap. Dinner is all washed up."
+    },
+    {
+      "id": "golf_ball",
+      "name": "Golf Ball",
+      "category": "hazard",
+      "looksLike": "nigiri",
+      "fact": "The dimples on a golf ball keep a thin layer of air hugging its surface for longer, which cuts drag and lets it fly much farther than a smooth ball.",
+      "source": "https://en.wikipedia.org/wiki/Golf_ball",
+      "deathLine": "Fore-get dinner. That sushi was a golf ball."
+    },
+    {
+      "id": "marble",
+      "name": "Glass Marble",
+      "category": "hazard",
+      "looksLike": "cherry_tomato",
+      "fact": "Glass marbles became cheap and common after a German glassblower invented a tool called marble scissors in 1846, which made shaping them much quicker.",
+      "source": "https://en.wikipedia.org/wiki/Marble_(toy)",
+      "deathLine": "Lost your marbles? You just served one."
+    },
+    {
+      "id": "aa_battery",
+      "name": "AA Battery",
+      "category": "hazard",
+      "looksLike": null,
+      "fact": "The AA cell has been around since 1907, but it only got its official \"AA\" name when American standards bodies labelled battery sizes in 1947.",
+      "source": "https://en.wikipedia.org/wiki/AA_battery",
+      "deathLine": "Shocking choice. Battery is not a flavour."
+    },
+    {
+      "id": "sock",
+      "name": "Sock",
+      "category": "hazard",
+      "looksLike": null,
+      "fact": "Some of the oldest socks that survive come from Egypt, made around 300 to 500 AD. They have a split between the big toe and the rest, so they could be worn with sandals.",
+      "source": "https://en.wikipedia.org/wiki/Sock",
+      "deathLine": "Something's afoot in the soup, and it smells like laundry."
+    },
+    {
+      "id": "light_bulb",
+      "name": "Light Bulb",
+      "category": "hazard",
+      "looksLike": null,
+      "fact": "A dim bulb in a fire station in Livermore, California, has been glowing almost nonstop since 1901. Locals call it the Centennial Light.",
+      "source": "https://en.wikipedia.org/wiki/Centennial_Light",
+      "deathLine": "Not your brightest dinner idea."
+    },
+    {
+      "id": "clothespin",
+      "name": "Clothespin",
+      "category": "hazard",
+      "looksLike": null,
+      "fact": "The spring-hinged clothespin was patented in 1853 by David M. Smith, an inventor from Vermont.",
+      "source": "https://en.wikipedia.org/wiki/Clothespin",
+      "deathLine": "Pinch the food, not the laundry. Dinner's been hung out to dry."
+    }
+  ]
+}

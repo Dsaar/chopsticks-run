@@ -219,6 +219,48 @@ body {
   z-index: 4;
 }
 
+/* ── Popups ("Miss" and friends) ───────────────────────────────────── */
+
+.pop {
+  position: fixed;
+  z-index: 3;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: pop-float 0.9s ease-out forwards;
+}
+
+@keyframes pop-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(1);
+  }
+}
+
+/* Reduced motion: fade in place, no pop or drift. */
+@keyframes pop-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
 /* ── Start overlay ──────────────────────────────────────────────────── */
 
 .start {
@@ -326,5 +368,9 @@ body {
   .hud-pinch__label,
   .pill {
     transition: none;
+  }
+
+  .pop {
+    animation-name: pop-fade;
   }
 }

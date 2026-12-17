@@ -62,3 +62,36 @@ export function showStartOverlay(onPick) {
 export function hideStartOverlay() {
   if (els.start.open) els.start.close();
 }
+
+// ── Popups ──────────────────────────────────────────────────────────────
+const POP_DURATION_MS = 900; // matches the .pop animation in game.css
+const POP_EDGE_X = 48; // px kept from the left/right edges
+const POP_EDGE_Y = 64; // px kept from the top/bottom edges
+
+/**
+ * Float a short word (e.g. "Miss") up from a screen point and fade it out.
+ * The position is clamped inside the screen edges.
+ * @param {string} text
+ * @param {number} x      CSS px from the left
+ * @param {number} y      CSS px from the top
+ * @param {string} color  any CSS colour, e.g. 'var(--coral)'
+ */
+export function pop(text, x, y, color) {
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = `${clamp(x, POP_EDGE_X, window.innerWidth - POP_EDGE_X)}px`;
+  el.style.top = `${clamp(y, POP_EDGE_Y, window.innerHeight - POP_EDGE_Y)}px`;
+  document.body.append(el);
+
+  const remove = () => el.remove();
+  el.addEventListener('animationend', remove, { once: true });
+  // Backup in case the animation never runs (e.g. a hidden tab).
+  setTimeout(remove, POP_DURATION_MS + 200);
+}
+
+function clamp(v, min, max) {
+  return max < min ? (min + max) / 2 : Math.min(max, Math.max(min, v));
+}

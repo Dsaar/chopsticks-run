@@ -37,6 +37,7 @@ chopsticks-run/
 ├── game.html           # game entry
 ├── vite.config.js      # multi-page config
 ├── public/
+│   ├── food_facts.json # item names, categories, fun facts + Wikipedia sources
 │   └── models/         # 3D models (empty for now)
 └── src/
     ├── styles/
@@ -69,7 +70,8 @@ chopsticks-run/
         ├── main.js     # game entry: mode from ?mode=, start overlay, state machine, render loop
         ├── input.js    # pointer listeners, active-source pick, smoothed cursor + its 3D visual
         ├── world.js    # transparent renderer, ortho camera, screen↔world mapping, lights, bowl
-        └── hud.js      # stats, pinch meter, status line, start overlay
+        ├── items.js    # item data (+ built-in fallback), shuffled deck, primitive meshes, falling motion
+        └── hud.js      # stats, pinch meter, status line, start overlay, floating popups
 ```
 
 ## Design
@@ -116,7 +118,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - [x] Stage 4: Atmosphere + camera dive
 - [x] Stage 5: Game shell + HUD
 - [x] Stage 6: Mouse input
-- [ ] Stage 7: Items + deck
+- [x] Stage 7: Items + deck
 - [ ] Stage 8: Grab + physics + sound
 - [ ] Stage 9: Hazards + fact card
 - [ ] Stage 10: Hand tracking
@@ -135,6 +137,24 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - Camera dive into the bowl when you press Play
 - Game page with frosted HUD and porcelain bowl
 - Smoothed cursor with pinch feedback
+- 15-dish shuffled deck with speed ramp
+- Floating "Miss" popups when a dish falls off the screen
+
+## Food
+
+Each round deals 15 dishes from a shuffled deck: 7 standard, 4 heavy and 4 slippery. Dishes fall a little faster, and arrive a little more often, as the round goes on.
+
+| Item | Behaviour |
+| --- | --- |
+| Salmon nigiri | Standard |
+| Tamago | Standard |
+| Gyoza | Standard |
+| Stone tofu | Heavy: lags behind your hand when carried (Stage 8) |
+| Cherry tomato | Slippery: can squirt out of your grip; open your fingers before grabbing again (Stage 8) |
+
+Names, fun facts and their Wikipedia sources live in [`public/food_facts.json`](public/food_facts.json), along with the hazards used from Stage 9. The facts are paraphrased from Wikipedia (CC BY-SA 4.0). `src/game/items.js` carries a copy of the same data as a fallback in case the fetch fails, so keep the two in step when editing.
+
+Until Stage 12 the dishes are primitive stand-ins built in code (a rice ball with a salmon slice, a nori-banded omelette block, a half-disc dumpling, a grey metallic cube, a glossy red sphere).
 
 ## Controls
 
@@ -143,4 +163,4 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 
 ### Reduced motion
 
-If your system asks for reduced motion (`prefers-reduced-motion: reduce`), the landing page keeps still. The camera starts in place with no push-in and no parallax. Petals (fewer of them), mist and clouds don't move, and the lanterns don't flicker. The fork stays put and only fades gently, and the steam keeps rising. Pressing Play skips the dive: the screen fades to plum in 0.35 s and the game opens.
+If your system asks for reduced motion (`prefers-reduced-motion: reduce`), the landing page keeps still. The camera starts in place with no push-in and no parallax. Petals (fewer of them), mist and clouds don't move, and the lanterns don't flicker. The fork stays put and only fades gently, and the steam keeps rising. Pressing Play skips the dive: the screen fades to plum in 0.35 s and the game opens. In the game, popups like "Miss" fade in place instead of popping and drifting up.
