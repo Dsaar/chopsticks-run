@@ -57,3 +57,8 @@ export function showStartOverlay(onPick) {
   }
   dialog.showModal();
 }
+
+/** Close the start overlay if it is open. */
+export function hideStartOverlay() {
+  if (els.start.open) els.start.close();
+}

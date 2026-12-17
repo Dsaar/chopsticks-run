@@ -66,7 +66,8 @@ chopsticks-run/
     │       ├── bowl.js    # bowl on its stone pedestal
     │       └── fork.js    # the hovering fork + FORK_HOME
     └── game/
-        ├── main.js     # game entry: mode from ?mode=, start overlay, render loop
+        ├── main.js     # game entry: mode from ?mode=, start overlay, state machine, render loop
+        ├── input.js    # pointer listeners, active-source pick, smoothed cursor + its 3D visual
         ├── world.js    # transparent renderer, ortho camera, screen↔world mapping, lights, bowl
         └── hud.js      # stats, pinch meter, status line, start overlay
 ```
@@ -114,7 +115,7 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - [x] Stage 3: Landing props
 - [x] Stage 4: Atmosphere + camera dive
 - [x] Stage 5: Game shell + HUD
-- [ ] Stage 6: Mouse input
+- [x] Stage 6: Mouse input
 - [ ] Stage 7: Items + deck
 - [ ] Stage 8: Grab + physics + sound
 - [ ] Stage 9: Hazards + fact card
@@ -133,10 +134,12 @@ This project is built stage by stage with [Claude Code](https://claude.com/claud
 - Intro push-in and mouse parallax
 - Camera dive into the bowl when you press Play
 - Game page with frosted HUD and porcelain bowl
+- Smoothed cursor with pinch feedback
 
 ## Controls
 
 - **Landing page:** move the mouse to tilt the view a little. Press **Play**, **Start with Camera** or **Play with Mouse** to dive into the bowl and start the game.
+- **Mouse:** move to aim, hold the left button to pinch, release to drop.
 
 ### Reduced motion
 
